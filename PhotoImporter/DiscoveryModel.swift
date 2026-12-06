@@ -231,9 +231,9 @@ final class DiscoveryModel {
     func setDateRangeEnabled(_ enabled: Bool) {
         guard !isImporting else { return }
         var updated = filters
-        let days = result?.captures.compactMap { $0.captureDate?.timestamp.day } ?? []
-        updated.startDay = enabled ? (days.min() ?? PhotoDay(date: .now)) : nil
-        updated.endDay = enabled ? (days.max() ?? PhotoDay(date: .now)) : nil
+        let today = PhotoDay(date: .now)
+        updated.startDay = enabled ? today : nil
+        updated.endDay = enabled ? today : nil
         filters = updated
     }
 

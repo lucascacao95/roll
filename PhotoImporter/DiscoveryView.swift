@@ -132,7 +132,12 @@ struct DiscoveryView: View {
                     VStack(alignment: .leading, spacing: 16) {
                         Text(L10n.text("Select your photos")).font(.title2.bold())
                         DiscoveryResultsView(model: model, result: result, root: root).id(model.sessionID)
-                    }.disabled(model.isImporting)
+                    }
+                    // The import sheet is modal. Disabling this entire subtree while it is
+                    // presented makes NSDatePicker re-enter SwiftUI's focus graph on macOS.
+                    // Keep native controls enabled behind the sheet; block pointer input
+                    // without rebuilding their enabled state during the import transition.
+                    .allowsHitTesting(!model.isImporting)
                 } else if !model.isScanning, model.errorMessage == nil {
                     ContentUnavailableView(L10n.text("Start a new roll"), systemImage: "photo.on.rectangle.angled",
                         description: Text(L10n.text("Choose a card or folder to select photos for your roll.")))

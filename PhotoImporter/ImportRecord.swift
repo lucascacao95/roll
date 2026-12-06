@@ -79,6 +79,33 @@ struct ImportRecord: Codable, Identifiable, Sendable {
     var existingCount: Int { files.filter { $0.status == .alreadyPresent }.count }
     var failedCount: Int { files.filter { $0.status == .failed }.count }
     var successCount: Int { files.filter { $0.status.isSuccess }.count }
+    var isCompleteAndVerified: Bool {
+        state == .completed && error == nil && !files.isEmpty &&
+            files.allSatisfy { $0.status.isSuccess && $0.sha256 != nil }
+    }
+
+    /// Resolve the common destination folder using the authorized URL, never a saved path alone.
+    /// Read-only checks; callers hold scoped access while resolving and opening the folder.
+    func destinationFolder(in archive: URL) throws -> URL {
+        let unavailable = PlanningError.message(L10n.text("The import destination is unavailable. Reconnect the original archive and try again."))
+        let root = try SafeImportFiles.root(archive)
+        guard let libraryIdentity,
+              try SafeImportFiles.snapshot(root, directory: true).identity == libraryIdentity else { throw unavailable }
+        if let libraryVolumeID {
+            guard try archive.resourceValues(forKeys: [.volumeUUIDStringKey]).volumeUUIDString == libraryVolumeID else { throw unavailable }
+        }
+        let destinations = try files.filter { $0.status.isSuccess }.map {
+            Array(try SafeImportFiles.components($0.destinationRelativePath).dropLast())
+        }
+        guard var common = destinations.first else { throw unavailable }
+        for parts in destinations.dropFirst() {
+            common = Array(zip(common, parts).prefix { $0 == $1 }.map(\.0))
+        }
+        // Reject missing/replaced folders and symbolic links without creating anything.
+        _ = try SafeImportFiles.directory(common, in: root, create: false, caseSensitive: true)
+        return common.reduce(archive) { $0.appendingPathComponent($1, isDirectory: true) }
+    }
+
     var captureCount: Int {
         Set(files.map { ($0.sourceRelativePath as NSString).deletingPathExtension }).count
     }

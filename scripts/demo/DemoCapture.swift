@@ -44,6 +44,8 @@ import UniformTypeIdentifiers
         try await render(DiscoveryView(model: model), dark: true, to: output.appendingPathComponent("import-dark.png"))
         model.filters.format = .jpeg
         model.setDateRangeEnabled(true)
+        model.filters.startDay = PhotoDay(year: 2026, month: 11, day: 21)
+        model.filters.endDay = model.filters.startDay
         try await render(DiscoveryView(model: model), to: output.appendingPathComponent("selection-light.png"))
         model.filters.format = .all
         model.selectVisible()
@@ -53,6 +55,10 @@ import UniformTypeIdentifiers
         guard !plan.hasBlockingIssues else { throw CocoaError(.fileWriteUnknown) }
         let report = try await service.run(plan)
         guard report.copiedCount == 12 else { throw CocoaError(.fileWriteUnknown) }
+        try await render(ImportCompletionBanner(report: report, archiveRoot: archive),
+                         size: NSSize(width: 1100, height: 180), to: output.appendingPathComponent("completion-light.png"))
+        try await render(ImportCompletionBanner(report: report, archiveRoot: archive),
+                         size: NSSize(width: 1100, height: 180), dark: true, to: output.appendingPathComponent("completion-dark.png"))
         try await render(DiscoveryView(model: model, initialSection: .history),
                          to: output.appendingPathComponent("history-light.png"))
         try await render(DiscoveryView(model: model, initialSection: .preferences),

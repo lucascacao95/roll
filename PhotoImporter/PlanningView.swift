@@ -91,7 +91,7 @@ struct ImportPlanView: View {
             }
 
             if model.isImporting || model.importReport != nil || model.importError != nil {
-                ImportOperationView(model: model)
+                ImportOperationView(model: model, archiveRoot: plan.libraryRoot)
             } else {
             Table(plan.files) {
                 TableColumn(L10n.text("Source")) { row in

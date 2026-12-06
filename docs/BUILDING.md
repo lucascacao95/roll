@@ -40,6 +40,20 @@ Debug build restoring production entitlements after hosted tests, and a Release 
 signature verification, plus a standalone production-scanner regression for /private/tmp aliases. Traditional tests contain Portuguese message assertions; running the whole
 suite only in English is not an equivalent validation. Both languages share the same core code.
 
+On a logged-in macOS desktop, also run the native modal/focus regression:
+
+```sh
+./scripts/check-import-interface.sh
+```
+
+It opens an isolated window, focuses the date filter, presents the real review sheet and imports
+40 synthetic RAW + JPEG pairs. It checks all 80 copies, the durable completion record, sheet
+dismissal and restored date-field focus. A worker watchdog detects a blocked main run loop.
+The previous implementation hung in `NSDatePickerCell.setEnabled` / AttributeGraph when disabling
+the date controls behind the modal sheet; a local reproduction timed out, while the corrected
+transition completed. This desktop check is separate from CI and does not read saved archive
+preferences or use camera photographs. Failed runs may leave only their generated temporary fixtures.
+
 For the complete suite alone:
 
 ```sh

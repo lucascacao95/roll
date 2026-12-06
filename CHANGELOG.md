@@ -11,6 +11,7 @@ No Git tag or GitHub release has been created.
 
 ### Added
 
+- A prominent completion banner with an Open in Finder action for the verified import destination.
 - Native SwiftUI import, history, settings and About views with Roll branding.
 - Recursive JPEG/RW2 discovery, paired capture grouping, thumbnails and date/format filters.
 - Read-only planning, event naming and configurable year/date/format organization.
@@ -27,6 +28,8 @@ No Git tag or GitHub release has been created.
 
 ### Fixed during release preparation
 
+- Default both date-filter fields to today's local date when enabling the filter.
+- Prevent a focused date filter from hanging the macOS interface when starting an import from the review sheet.
 - Normalize enumerated source URLs consistently so /private/tmp sources are not silently skipped.
 - Cover a simulated device-disconnection error during copying and successful retry.
 

@@ -76,6 +76,15 @@ final class SelectionTests: XCTestCase {
         model.selectVisible()
         XCTAssertEqual(model.selectedIDs.count, 2)
         model.setDateRangeEnabled(true)
+        let today = PhotoDay(date: .now)
+        XCTAssertEqual(model.filters.startDay, today)
+        XCTAssertEqual(model.filters.endDay, today)
+        XCTAssertEqual(model.selectedIDs, Set(model.result!.captures.filter {
+            $0.captureDate?.timestamp.day == today
+        }.map(\.id)))
+        model.filters.startDay = PhotoDay(year: 2026, month: 11, day: 21)
+        model.filters.endDay = PhotoDay(year: 2026, month: 11, day: 22)
+        model.selectVisible()
         XCTAssertEqual(model.selectedIDs.count, 2)
         model.filters.endDay = PhotoDay(year: 2026, month: 11, day: 21)
         XCTAssertEqual(model.visibleCaptures.map(\.name), ["early"])

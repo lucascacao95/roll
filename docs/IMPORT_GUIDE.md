@@ -15,7 +15,7 @@ EXIF date and time are preserved as the camera's civil date/time values, without
 even when an EXIF offset is present. Filesystem dates use the Mac's local time zone at scan time.
 The date filter compares Gregorian calendar days and includes both endpoints.
 Photos without a valid date appear when date filtering is disabled and are hidden when it is enabled.
-The initial range covers all available dates from the scan.
+When enabled, both endpoints default to today's local date and can be edited.
 
 Format determines eligible files without splitting a pair into separate cards: 10 selected pairs
 represent 10 photos/20 files with RAW + JPEG, or 10 photos/10 files with JPEG or RAW.
@@ -118,6 +118,13 @@ SHA-256 checksums, checking that the files remained unchanged while being read. 
 as **Already Imported — content verified**; different content is a conflict, and the existing file remains
 unchanged. Per-file failures allow partially imported pairs to be represented accurately. Serious I/O,
 space or recording failures stop the operation; the summary distinguishes failed, cancelled and unstarted files.
+
+A green completion banner appears only when every selected file succeeded with a checksum and there is
+no operation/recording error. Partial, cancelled and failed operations use attention/error styling instead.
+**Open in Finder** opens the common folder containing successful destination files (the date/event folder
+for a RAW + JPEG pair; a year folder or archive root for a broader selection). The original archive's
+identity and the folder path are checked again, without creating folders or following symbolic links.
+Finder errors appear separately and do not change the recorded copy result.
 
 **Verify and Retry** repeats the operation using the preview, revalidating existing files.
 After changing the source, selection or organization, generate a new preview. Intact final files are not

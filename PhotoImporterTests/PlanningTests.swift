@@ -265,6 +265,9 @@ final class PlanningTests: XCTestCase {
             change()
             XCTAssertNil(model.plan)
             XCTAssertFalse(model.isShowingPlan)
+            // Enabling today's filter can hide the historical fixture and prune selection.
+            model.setDateRangeEnabled(false)
+            model.selectVisible()
         }
         try await generate(model)
         model.clearSelection()

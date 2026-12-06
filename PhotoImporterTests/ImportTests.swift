@@ -14,6 +14,8 @@ final class ImportTests: XCTestCase {
         let record = try await fixture.service().run(plan)
         XCTAssertEqual(record.state, .completed, record.error ?? "")
         XCTAssertEqual(record.copiedCount, 2)
+        XCTAssertTrue(record.isCompleteAndVerified)
+        XCTAssertEqual(try record.destinationFolder(in: fixture.library), fixture.library.appendingPathComponent("2026/2026-11-21", isDirectory: true))
         for file in record.files {
             let sourceData = try Data(contentsOf: fixture.source.appendingPathComponent(file.sourceRelativePath))
             let destinationData = try Data(contentsOf: fixture.library.appendingPathComponent(file.destinationRelativePath))
@@ -39,8 +41,41 @@ final class ImportTests: XCTestCase {
         XCTAssertEqual(second.state, .completed, second.error ?? "")
         XCTAssertEqual(second.copiedCount, 0)
         XCTAssertEqual(second.existingCount, 2)
+        XCTAssertTrue(second.isCompleteAndVerified)
         XCTAssertEqual(try snapshot(fixture.library), before)
         XCTAssertNotEqual(first.id, second.id)
+    }
+
+    func testCompletionNeverReportsSuccessForErrorsOrIncompleteFiles() async throws {
+        let fixture = try Fixture()
+        defer { fixture.remove() }
+        var record = try await fixture.service().run(fixture.plan())
+        XCTAssertTrue(record.isCompleteAndVerified)
+        record.error = "Simulated journal persistence failure"
+        XCTAssertFalse(record.isCompleteAndVerified)
+        record.error = nil
+        record.files[0].status = .pending
+        XCTAssertFalse(record.isCompleteAndVerified)
+        record.files[0].status = .copied
+        for state in [ImportRecord.State.partial, .failed, .cancelled, .running] {
+            record.state = state
+            XCTAssertFalse(record.isCompleteAndVerified)
+        }
+    }
+
+    func testFinderDestinationRejectsReplacedArchiveAndLinkedFolder() async throws {
+        let fixture = try Fixture()
+        defer { fixture.remove() }
+        let record = try await fixture.service().run(fixture.plan())
+        let date = fixture.library.appendingPathComponent("2026/2026-11-21")
+        let movedDate = fixture.library.appendingPathComponent("moved-date")
+        try FileManager.default.moveItem(at: date, to: movedDate)
+        try FileManager.default.createSymbolicLink(at: date, withDestinationURL: movedDate)
+        XCTAssertThrowsError(try record.destinationFolder(in: fixture.library))
+        let moved = fixture.base.appendingPathComponent("previous-library")
+        try FileManager.default.moveItem(at: fixture.library, to: moved)
+        try FileManager.default.createDirectory(at: fixture.library, withIntermediateDirectories: true)
+        XCTAssertThrowsError(try record.destinationFolder(in: fixture.library))
     }
 
     func testDifferentContentWithSameSizeIsConflictAndPairCanBeRetried() async throws {
